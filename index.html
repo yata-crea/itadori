@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1e3a5f">
 <title>板取くん</title>
-<meta name="description" content="木工什器の板取最適化ツール（アプリ版 v12.1）">
+<meta name="description" content="木工什器の板取最適化ツール（アプリ版 v12.2）">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -110,7 +110,7 @@ button[style*="0f6e56"]:hover{filter:brightness(1.1);}
 <body>
 <header>
   <h1>板取くん</h1>
-  <p>木工什器 板取最適化ツール ｜ ギロチンカット（パネルソー対応）｜ 鋸刃厚考慮 ｜ 板厚・色・木目でグループ分け ｜ アプリ版 v12.1（公開用：単価は見本）</p>
+  <p>木工什器 板取最適化ツール ｜ ギロチンカット（パネルソー対応）｜ 鋸刃厚考慮 ｜ 板厚・色・木目でグループ分け ｜ アプリ版 v12.2（公開用：単価は見本）</p>
 </header>
 
 <div class="wrap">
@@ -1194,6 +1194,19 @@ function loadCSVFile(input){
   document.addEventListener("change", save, true);
   document.addEventListener("click", function(e){ if (e.target.closest && e.target.closest("button")) save(); }, true);
   restore();
+
+  // スマホ・タブレット（縦1列の画面）では、結果がボタンのずっと下に出て見えないため、
+  // 計算したら結果（入力の不備があればそのお知らせ）の位置まで画面を動かす
+  var runCalc = window.run;
+  window.run = function(){
+    runCalc.apply(this, arguments);
+    if (window.innerWidth > 980) return;
+    var err = document.getElementById("err");
+    var target = (err && err.textContent) ? err : document.getElementById("summary");
+    var card = target.closest ? (target.closest(".card") || target) : target;
+    if (target === err) { err.style.color = ""; card = err; }
+    setTimeout(function(){ card.scrollIntoView({ behavior: "smooth", block: "start" }); }, 50);
+  };
 
   // ホーム画面アプリ（オフラインで開ける）にする。https か localhost で開いたときだけ有効
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {

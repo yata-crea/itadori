@@ -1,6 +1,6 @@
 /* 板取くん アプリ版：オフラインでも開けるように、画面のファイルを端末に控えておく。
    ネットにつながるときは新しいファイルを取りに行き、つながらないときは控えを使う。 */
-const CACHE = "itadori-web-v12.1-demo";
+const CACHE = "itadori-web-v12.2-demo";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)));
