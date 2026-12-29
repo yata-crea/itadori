@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1e3a5f">
+<title>板取くん</title>
+<meta name="description" content="木工什器の板取最適化ツール（アプリ版 v12.1）">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="板取くん">
+<style>
+  :root{
+    --bg:#f4f5f7; --panel:#ffffff; --line:#d9dde3; --ink:#1f2933;
+    --sub:#5b6470; --accent:#2563eb; --accent2:#0e7490;
+    --board:#fbf7ee; --boardline:#c9b48a;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;font-family:"Segoe UI","Hiragino Kaku Gothic ProN","Meiryo",sans-serif;
+    background:var(--bg);color:var(--ink);font-size:15px;touch-action:manipulation;overscroll-behavior-y:contain;}
+  header{background:linear-gradient(135deg,#1e3a5f,#2563eb);color:#fff;padding:14px 20px;
+    padding-top:calc(14px + env(safe-area-inset-top));}
+  header h1{margin:0;font-size:20px;letter-spacing:.04em;}
+  header p{margin:4px 0 0;font-size:12px;opacity:.85;}
+  .wrap{display:grid;grid-template-columns:minmax(360px,520px) 1fr;gap:16px;padding:16px;align-items:start;}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    box-shadow:0 1px 3px rgba(0,0,0,.06);overflow:hidden;}
+  .card h2{margin:0;font-size:14px;padding:10px 14px;background:#f0f3f8;border-bottom:1px solid var(--line);}
+  .card .body{padding:12px 10px;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  table.inp{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed;min-width:560px;}
+  table.inp th,table.inp td{border:1px solid var(--line);padding:6px 4px;text-align:center;}
+  table.inp th{background:#eef2f8;font-weight:600;}
+  table.inp input,table.inp select{width:100%;min-width:0;box-sizing:border-box;border:none;background:transparent;font-size:16px;text-align:center;padding:7px 2px;min-height:38px;}
+  table.inp select{text-align-last:center;}
+  table.inp input:focus,table.inp select:focus{outline:1px solid var(--accent);background:#fff;}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center;}
+  .controls label{font-size:13px;color:var(--sub);}
+  button{background:var(--accent);color:#fff;border:none;border-radius:6px;padding:11px 16px;
+    font-size:14px;cursor:pointer;font-weight:600;min-height:44px;touch-action:manipulation;}
+  button:hover{filter:brightness(1.08);}
+  button:active{filter:brightness(0.92);transform:translateY(1px);}
+  button.sec{background:#64748b;}
+  select.size{border:1px solid var(--line);border-radius:5px;padding:9px 8px;font-size:15px;min-height:40px;}
+  input.size{min-height:40px;font-size:15px;padding:6px 8px;}
+  @media (max-width:980px){
+    .wrap{grid-template-columns:1fr;padding:12px;gap:12px;}
+    header{padding:12px 14px;padding-top:calc(12px + env(safe-area-inset-top));}
+    header h1{font-size:18px;}
+  }
+  @media (max-width:600px){
+    body{font-size:14px;}
+    .controls{gap:8px;}
+    button{flex:1 1 auto;}
+  }
+  .summary{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;}
+  .stat{background:#f0f7ff;border:1px solid #cfe2ff;border-radius:8px;padding:8px 12px;min-width:120px;}
+  .stat .lab{font-size:11px;color:var(--sub);}
+  .stat .val{font-size:18px;font-weight:700;color:var(--accent);}
+  .groupTitle{font-size:13px;font-weight:700;margin:14px 0 6px;color:var(--accent2);
+    border-left:4px solid var(--accent2);padding-left:8px;}
+  .altHint{font-size:12px;background:#FEF6EA;border:1px solid #E0A030;border-radius:6px;
+    padding:6px 10px;margin:4px 0 8px;color:#8A5A00;line-height:1.5;}
+  .altHint b{color:#C0392B;}
+  table.cmp{border-collapse:collapse;font-size:12px;margin:4px 0 6px;min-width:560px;}
+  table.cmp th,table.cmp td{border:1px solid var(--line);padding:5px 10px;text-align:center;}
+  table.cmp th{background:#eef2f8;font-weight:600;}
+  table.cmp tr.adopt{background:#dcfce7;font-weight:700;}
+  table.cmp tr.adopt td:last-child{color:#15803d;}
+  .adoptNote{font-size:12px;color:#15803d;font-weight:700;margin:2px 0 8px;}
+  .sizeBlock{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0 10px;background:#fcfcfd;}
+  .sizeBlock.adoptBlock{border-color:#15803d;background:#f0fdf4;}
+  .sizeHead{font-size:12px;font-weight:600;margin-bottom:6px;color:var(--ink);}
+  .sizeHead .badge{background:#15803d;color:#fff;border-radius:4px;padding:1px 6px;font-size:11px;margin-left:4px;}
+  .winStat{background:#f0fdf4;border-color:#86efac;}
+  .winStat .val{color:#15803d;}
+  .costnote{font-size:13px;font-weight:700;color:#15803d;width:100%;margin-bottom:6px;}
+  .bdwrap{width:100%;margin-top:10px;}
+  .bdhead{font-size:12px;font-weight:700;color:var(--ink);margin-bottom:4px;}
+  table.bdtbl{border-collapse:collapse;font-size:12px;min-width:340px;}
+  table.bdtbl th,table.bdtbl td{border:1px solid var(--line);padding:4px 10px;text-align:center;}
+  table.bdtbl th{background:#eef2f8;font-weight:600;}
+  table.bdtbl td:first-child{text-align:left;}
+  table.bdtbl tr.bdtotal{background:#f0f7ff;font-weight:700;}
+  .swatch{display:inline-block;width:11px;height:11px;border:1px solid #9aa3af;border-radius:2px;margin-right:5px;vertical-align:middle;}
+  .boards{display:flex;flex-wrap:wrap;gap:18px;}
+  .boardBox .cap{font-size:11px;color:var(--sub);margin-bottom:4px;}
+  .tip{position:fixed;pointer-events:none;background:#1f2933;color:#fff;padding:7px 10px;
+    border-radius:6px;font-size:12px;line-height:1.5;box-shadow:0 4px 12px rgba(0,0,0,.3);
+    display:none;z-index:50;white-space:nowrap;}
+  .legend{font-size:11px;color:var(--sub);margin-top:8px;}
+  .warnbox{background:#fef3c7;border:1px solid #f59e0b;border-radius:6px;padding:8px 12px;
+    font-size:12px;color:#92400e;margin:10px 0;}
+  .err{color:#b91c1c;font-size:12px;margin-top:8px;}
+  .hint{font-size:11px;color:var(--sub);margin-top:8px;line-height:1.6;}
+
+/* ===== 層タブ ===== */
+.layer-tabs{display:flex;gap:0;margin:0 0 0 0;border-bottom:2px solid var(--accent);flex-wrap:wrap;}
+.ltab{background:none;border:none;padding:12px 16px;font-size:13px;font-weight:600;cursor:pointer;color:var(--sub);border-radius:6px 6px 0 0;transition:background .15s,color .15s;min-height:44px;touch-action:manipulation;}
+.ltab.active{background:var(--accent);color:#fff;}
+.ltab:not(.active):hover{background:#e8edf5;color:var(--ink);}
+button[style*="0f6e56"]{color:#fff;}
+button[style*="0f6e56"]:hover{filter:brightness(1.1);}
+</style>
+</head>
+<body>
+<header>
+  <h1>板取くん</h1>
+  <p>木工什器 板取最適化ツール ｜ ギロチンカット（パネルソー対応）｜ 鋸刃厚考慮 ｜ 板厚・色・木目でグループ分け ｜ アプリ版 v12.1（公開用：単価は見本）</p>
+</header>
+
+<div class="wrap">
+  <div class="card">
+<div class="layer-tabs" id="layerTabs">
+  <button class="ltab active" data-layer="panel" onclick="switchLayer('panel')">パネル材（表面材＋裏面材）</button>
+  <button class="ltab" data-layer="shita" onclick="switchLayer('shita')">下地ベニヤ（表裏統合）</button>
+</div>
+    <h2>① 部材入力 ― パネル材（表面材＋裏面材）</h2>
+    <div class="body">
+      <table class="inp" id="inpTbl">
+        <colgroup>
+          <col style="width:4%">
+          <col style="width:10%">
+          <col style="width:10%">
+          <col style="width:9%">
+          <col style="width:16%">
+          <col style="width:8%">
+          <col style="width:7%">
+          <col style="width:36%">
+        </colgroup>
+        <thead>
+          <tr style="font-size:11px"><th>No</th><th>縦<br><small>mm</small></th><th>横<br><small>mm</small></th><th>板厚<br><small>mm</small></th><th>カラー</th><th>木目</th><th>数量</th><th>品番</th></tr>
+        </thead>
+        <tbody id="inpBody"></tbody>
+      </table>
+      <div class="controls">
+        <button class="sec" onclick="addRow()">＋ 行追加</button>
+        <button class="sec" type="button" onclick="clearAllRows()">入力をすべて消す</button>
+        <button class="sec" onclick="document.getElementById('csvFileInput').click()">📂 CSVファイル読込</button>
+        <input type="file" id="csvFileInput" accept=".csv" style="display:none" onchange="loadCSVFile(this)">
+      </div>
+      <div class="controls">
+        <label>使用板:</label>
+        <select class="size" id="boardSel">
+          <option value="auto">全案比較（3×6 / 4×8 / ハイブリッド）</option>
+          <option value="hybrid">ハイブリッドのみ</option>
+          <option value="36">3×6 (900×1800) のみ</option>
+          <option value="48">4×8 (1200×2400) のみ</option>
+        </select>
+        <label>グループ分け:</label>
+        <select class="size" id="groupMode">
+          <option value="color">色で分ける（概算・スピード見積向け）</option>
+          <option value="hinban">品番まで分ける（品番違いを同じ板に混ぜない）</option>
+        </select>
+        <label>鋸刃厚:</label>
+        <input id="kerf" class="size" style="width:55px" type="number" value="4"> mm
+      </div>
+      <div class="controls">
+        <label>仕上げ代（片側）:</label>
+        上下 <input id="marginV" class="size" style="width:55px" type="number" min="0" value="10" disabled> mm
+        左右 <input id="marginH" class="size" style="width:55px" type="number" min="0" value="10" disabled> mm
+        <span id="marginLockState" style="font-size:12px;font-weight:700;color:#92400e">🔒 管理者のみ変更可</span>
+        <input id="adminCode" class="size" style="width:110px" type="password" autocomplete="off" placeholder="解除番号">
+        <button class="sec" id="adminBtn" type="button" onclick="toggleMarginLock()" style="min-height:36px;padding:6px 12px">解除</button>
+        <span id="marginNote" style="font-size:12px;color:var(--sub)"></span>
+      </div>
+      <div class="controls">
+        <span style="flex-basis:100%;font-size:12px;color:#92400e;background:#fef3c7;border:1px solid #f59e0b;border-radius:6px;padding:6px 10px"><b>この版の単価はすべて見本（ダミー）です。</b>実際の仕入れ値ではありません。金額は比べ方の目安として見てください。</span>
+        <label>板単価 3×6:</label>
+        <input id="price36" class="size" style="width:80px" type="number" value="2000"> 円/枚
+        <label>4×8:</label>
+        <input id="price48" class="size" style="width:80px" type="number" value="3600"> 円/枚
+      </div>
+      <div class="controls">
+        <button onclick="run()" style="flex:1">▶ 板取計算 実行</button>
+      </div>
+      <div class="controls" style="margin-top:6px;gap:6px;">
+        <button onclick="exportResultCSV()" class="sec" style="flex:1;font-size:12px;">&#x2B07; このタブのCSV出力</button>
+        <button onclick="exportBothCSV()" style="flex:1;font-size:12px;background:#0f6e56;">&#x2B07;&#x2B07; 両タブ まとめて出力</button>
+      </div>
+      <div class="controls" style="margin-top:6px;gap:6px;">
+        <button onclick="exportSheet10CSV()" style="flex:1;font-size:12px;background:#7a4f1f;">&#x1F4CB; sheet10形式で出力（材料費集計に貼付用）</button>
+      </div>
+
+      <div class="err" id="err"></div>
+      <div class="hint">
+        ※ 行ごとの「No」が図・ツールチップにそのまま対応します（数量2以上は No-1, No-2…と枝番表示）。<br>
+        ※ <b>パネル材タブ</b>：表面材・裏面材を同品番・同木目でまとめて入力（同品番なら1行に合算）。<b>下地ベニヤタブ</b>：表面下地・裏面下地を同厚みでまとめて入力。<br>※ 木目「縦/横」＝回転固定、「無し」＝回転自由（歩留まり優先）。<br>
+        ※ 板厚・色・木目方向ごとに別グループで板取します。<br>
+        ※ <b>仕上げ代</b>：縦・横には<b>完成寸法</b>を入力してください。板取りは「完成寸法＋仕上げ代（上下・左右とも片側分×2）」で行います（初期値 片側10mm＝縦横とも+20mm）。接着後に外周を切り揃えるための余裕です。パネル材・下地ベニヤの両方に付き、定尺（3×6／4×8）の判定もこの板取寸法で行います。<br>
+        ※ 仕上げ代は<b>管理者のみ</b>変更できます（解除番号を入力して「解除」）。ページを開き直すと再びロックされます。
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>② 板取結果</h2>
+    <div class="body">
+      <div class="summary" id="summary">
+        <div class="stat"><div class="lab">計算を実行してください</div><div class="val">―</div></div>
+      </div>
+      <div id="result"></div>
+      <div class="legend">図上の各部材にカーソルを合わせると <b>No・サイズ・WDT(木目方向)</b> を表示します。<br>部材内の細線は木目方向を示します（縦線＝縦目／横線＝横目／線なし＝木目指定なし。回転配置時は実材に合わせて木目も回転）。</div>
+    </div>
+  </div>
+</div>
+
+<div class="tip" id="tip"></div>
+
+<script>
+
+const BOARDS={
+  "36":{w:900,h:1800,label:"3×6 (900×1800)"},
+  "48":{w:1200,h:2400,label:"4×8 (1200×2400)"}
+};
+
+/* 原価マスター（品番|サイズ|板厚 → 円/枚）*/
+/* 公開用：単価はすべて見本（ダミー）。実際の単価ではない */
+const PRICE_MASTER = {"メラミン/単色/H-|3x6|1": 1650, "メラミン/柄/TJY|3x6|1": 1650, "メラミン/ピュアコア/K|3x6|1": 1650, "メラミン/単色/H-|4x8|1": 2970, "メラミン/柄/TJY|4x8|1": 2970, "メラミン/ピュアコア/K|4x8|1": 2970, "ポリ/柄/LP|3x6|2.5": 1880, "ポリ/ピュアコア/RK|3x6|2.5": 1880, "ポリ/GPU5414|3x6|2.5": 1880, "ポリ/GPU7101|3x6|2.5": 1880, "ポリ/柄/LP|4x8|4": 3780, "ポリ/ピュアコア/RK|4x8|4": 3780, "ポリ/GPU5414|4x8|2.5": 3380, "ポリ/GPU5414|4x8|4": 3780, "ポリ/GPU7101|4x8|2.5": 3380, "ポリ/GPU7101|4x8|4": 3780, "ラワンベニヤ|3x6|2.5": 1880, "ラワンベニヤ|3x6|4": 2100, "ラワンベニヤ|3x6|5.5": 2320, "ラワンベニヤ|3x6|9": 2850, "ラワンベニヤ|3x6|12": 3300, "ラワンベニヤ|3x6|15": 3750, "ラワンベニヤ|4x8|2.5": 3380, "ラワンベニヤ|4x8|4": 3780, "ラワンベニヤ|4x8|5.5": 4180, "ラワンベニヤ|4x8|9": 5130, "ラワンベニヤ|4x8|12": 5940, "ラワンベニヤ|4x8|15": 6750, "シナベニヤ|3x6|2.5": 1880, "シナベニヤ|3x6|4": 2100, "シナベニヤ|3x6|5.5": 2320, "シナベニヤ|3x6|9": 2850, "シナベニヤ|4x8|3": 3510, "シナベニヤ|4x8|4": 3780, "シナベニヤ|4x8|5.5": 4180, "ツキ板|3x6|4": 2100, "ツキ板|3x8|4": 2840, "ツキ板|3x9|4": 3150, "ツキ板|3x10|4": 3570, "ツキ板|4x6|4": 2840, "ツキ板|4x8|4": 3780, "ツキ板|4x9|4": 4200, "ツキ板|4x10|4": 4720, "ラワンランバー|3x6|12": 3300, "ラワンランバー|3x6|15": 3750, "ラワンランバー|3x6|18": 4200, "ラワンランバー|3x6|21": 4650, "ラワンランバー|3x6|24": 5100, "ラワンランバー|3x6|30": 6000, "ラワンランバー|4x8|12": 5940, "ラワンランバー|4x8|15": 6750, "ラワンランバー|4x8|18": 7560, "ラワンランバー|4x8|21": 8370, "ラワンランバー|4x8|24": 9180, "ラワンランバー|4x8|30": 10800, "シナランバー|3x6|12": 3300, "シナランバー|3x6|15": 3750, "シナランバー|3x6|18": 4200, "シナランバー|3x6|21": 4650, "シナランバー|3x6|24": 5100, "シナランバー|4x8|12": 5940, "シナランバー|4x8|15": 6750, "シナランバー|4x8|18": 7560, "シナランバー|4x8|21": 8370, "シナランバー|4x8|24": 9180, "MDF|3x6|2.5": 1880, "MDF|3x6|3": 1950, "MDF|3x6|4": 2100, "MDF|3x6|5.5": 2320, "MDF|3x6|9": 2850, "MDF|3x6|12": 3300, "MDF|3x6|15": 3750, "MDF|3x6|18": 4200, "MDF|3x6|21": 4650, "MDF|3x6|24": 5100, "MDF|3x6|30": 6000, "MDF|4x6|7": 3440, "MDF|4x8|2.5": 3380, "MDF|4x8|3": 3510, "MDF|4x8|4": 3780, "MDF|4x8|5.5": 4180, "MDF|4x8|9": 5130, "MDF|4x8|12": 5940, "MDF|4x8|15": 6750, "MDF|4x8|18": 7560, "MDF|4x8|21": 8370, "MDF|4x8|24": 9180, "MDF|4x8|30": 10800, "ラワンカーブ|3x6|2.5": 1880, "ラワンカーブ|3x6|3": 1950, "ラワンカーブ|3x6|4": 2100, "ラワンカーブ|3x6|5": 2250, "ラワンカーブ|3x6|5.5": 2320, "ラワンカーブ|3x6|9": 2850, "ラワンカーブ|3x6|12": 3300, "ラワンカーブ|6x3|2.5": 1880, "ラワンカーブ|6x3|3": 1950, "ラワンカーブ|6x3|4": 2100, "ラワンカーブ|6x3|5": 2250, "ラワンカーブ|6x3|5.5": 2320, "ラワンカーブ|6x3|9": 2850, "ラワンカーブ|6x3|12": 3300, "ラワンカーブ|4x8|4": 3780, "ラワンカーブ|4x8|5": 4050, "ラワンカーブ|4x8|5.5": 4180, "ラワンカーブ|4x8|9": 5130, "ラワンカーブ|4x8|12": 5940, "ラワンカーブ|8x4|4": 3780, "ラワンカーブ|8x4|5": 4050, "ラワンカーブ|8x4|5.5": 4180, "ラワンカーブ|8x4|9": 5130, "ラワンカーブ|8x4|12": 5940, "シナカーブ|3x6|1.6": 1740, "シナカーブ|3x6|2.5": 1880, "シナカーブ|3x6|3": 1950, "シナカーブ|3x6|4": 2100, "シナカーブ|3x6|5": 2250, "シナカーブ|3x6|5.5": 2320, "シナカーブ|6x3|1.6": 1740, "シナカーブ|6x3|2.5": 1880, "シナカーブ|6x3|3": 1950, "シナカーブ|6x3|4": 2100, "シナカーブ|6x3|5": 2250, "シナカーブ|6x3|5.5": 2320, "LVL|35mm巾|15": 175, "LVL|35mm巾|20": 200, "LVL|35mm巾|25": 225};
+
+/* 原価マスターに登録されている全品番（重複除去・50音順） */
+const HINBAN_LIST = [...new Set(Object.keys(PRICE_MASTER).map(k=>k.split('|')[0]))].sort((a,b)=>a.localeCompare(b,'ja'));
+
+function getMasterPrice(hinban, sz, t){
+  /* hinbanは全角カタカナで入力される（原価マスターキーも全角で統一済み） */
+  if(!hinban) return 0;
+  // 半角カタカナ（濁音・半濁音含む）を正しく全角に変換するフォールバック
+  const KANA_MAP = {
+    'ｶﾞ':'ガ','ｷﾞ':'ギ','ｸﾞ':'グ','ｹﾞ':'ゲ','ｺﾞ':'ゴ',
+    'ｻﾞ':'ザ','ｼﾞ':'ジ','ｽﾞ':'ズ','ｾﾞ':'ゼ','ｿﾞ':'ゾ',
+    'ﾀﾞ':'ダ','ﾁﾞ':'ヂ','ﾂﾞ':'ヅ','ﾃﾞ':'デ','ﾄﾞ':'ド',
+    'ﾊﾞ':'バ','ﾋﾞ':'ビ','ﾌﾞ':'ブ','ﾍﾞ':'ベ','ﾎﾞ':'ボ',
+    'ﾊﾟ':'パ','ﾋﾟ':'ピ','ﾌﾟ':'プ','ﾍﾟ':'ペ','ﾎﾟ':'ポ',
+    'ｳﾞ':'ヴ',
+    'ｱ':'ア','ｲ':'イ','ｳ':'ウ','ｴ':'エ','ｵ':'オ',
+    'ｶ':'カ','ｷ':'キ','ｸ':'ク','ｹ':'ケ','ｺ':'コ',
+    'ｻ':'サ','ｼ':'シ','ｽ':'ス','ｾ':'セ','ｿ':'ソ',
+    'ﾀ':'タ','ﾁ':'チ','ﾂ':'ツ','ﾃ':'テ','ﾄ':'ト',
+    'ﾅ':'ナ','ﾆ':'ニ','ﾇ':'ヌ','ﾈ':'ネ','ﾉ':'ノ',
+    'ﾊ':'ハ','ﾋ':'ヒ','ﾌ':'フ','ﾍ':'ヘ','ﾎ':'ホ',
+    'ﾏ':'マ','ﾐ':'ミ','ﾑ':'ム','ﾒ':'メ','ﾓ':'モ',
+    'ﾔ':'ヤ','ﾕ':'ユ','ﾖ':'ヨ',
+    'ﾗ':'ラ','ﾘ':'リ','ﾙ':'ル','ﾚ':'レ','ﾛ':'ロ',
+    'ﾜ':'ワ','ｦ':'ヲ','ﾝ':'ン',
+    'ｧ':'ァ','ｨ':'ィ','ｩ':'ゥ','ｪ':'ェ','ｫ':'ォ',
+    'ｯ':'ッ','ｬ':'ャ','ｭ':'ュ','ｮ':'ョ','ｰ':'ー'
+  };
+  // 濁音・半濁音（2文字パターン）を先にマッチさせるため長い順にソート
+  const keys = Object.keys(KANA_MAP).sort((a,b)=>b.length-a.length);
+  let h = hinban;
+  keys.forEach(k=>{ h = h.split(k).join(KANA_MAP[k]); });
+  const key = h + '|' + sz + '|' + t;
+  return PRICE_MASTER[key] || 0;
+}
+
+/* 同一品番で原価マスターに登録されている全ての板厚バリエーションを取得
+   例: ポリ/ピュアコア/RK → [{sz:'3x6',t:2.5,price:3500},{sz:'4x8',t:4,price:8162}] */
+function getHinbanVariants(hinban){
+  if(!hinban) return [];
+  const variants = [];
+  Object.keys(PRICE_MASTER).forEach(key=>{
+    const parts = key.split('|');
+    if(parts.length===3 && parts[0]===hinban){
+      variants.push({sz:parts[1], t:parseFloat(parts[2]), price:PRICE_MASTER[key]});
+    }
+  });
+  return variants;
+}
+const COLORS=["白","黒","グレー（明）","グレー（暗）","ベージュ","ブラウン","オフホワイト","木目ナチュラル","木目ダーク","赤","青"];
+const GRAINS=["無し","縦","横"];
+/* ===== 板厚の選択肢 =====================================
+   追加するときはこの一覧に数値を足すだけでプルダウンに反映されます。 */
+const THICKNESS_LIST=[1,2.5,3,4,5.5,9,12];
+/* ======================================================= */
+function thicknessOptionsHtml(sel){
+  const list=THICKNESS_LIST.slice();
+  const sv=parseFloat(sel);
+  if(!isNaN(sv) && !list.includes(sv)) list.push(sv); // 一覧外の値も消さずに保持（警告は読込時に表示）
+  return list.map(o=>`<option value="${o}" ${o===sv?"selected":""}>${o}${THICKNESS_LIST.includes(o)?"":" ⚠"}</option>`).join("");
+}
+
+function rowHtml(n,v={}){
+  const opt=(arr,sel)=>arr.map(o=>`<option ${o==sel?"selected":""}>${o}</option>`).join("");
+  return `<tr>
+    <td class="c-no">${n}</td>
+    <td><input type="number" class="c-v" value="${v.v??""}" style="font-size:12px"></td>
+    <td><input type="number" class="c-h" value="${v.h??""}"></td>
+    <td><select class="c-t">${thicknessOptionsHtml(v.t)}</select></td>
+    <td><select class="c-color" onchange="onColorSelect(this)">${colorOptionsHtml(v.color)}</select></td>
+    <td><select class="c-g">${opt(GRAINS,v.g??"無し")}</select></td>
+    <td><input type="number" class="c-q" value="${v.q??1}"></td>
+    <td><select class="c-hinban" style="text-align-last:left;" onchange="onHinbanSelect(this)">${hinbanOptionsHtml(v.hinban)}</select></td>
+  </tr>`;
+}
+/* 品番選択肢のHTML生成。既存データの値がHINBAN_LISTに無ければ先頭に追加して保持する。 */
+function hinbanOptionsHtml(sel){
+  const list = HINBAN_LIST.slice();
+  if(sel && !list.includes(sel)) list.unshift(sel);
+  let html = `<option value="" ${!sel?"selected":""}>選択...</option>`;
+  html += list.map(h=>`<option value="${h}" ${h===sel?"selected":""}>${h}</option>`).join("");
+  html += `<option value="__custom__">＋ 新しい品番を追加...</option>`;
+  return html;
+}
+/* 「＋ 新しい品番を追加...」選択時：品番を入力してもらい、全行のプルダウンに反映する（原価マスター未登録のため単価はUI入力値が使用される） */
+function onHinbanSelect(sel){
+  if(sel.value!=="__custom__") return;
+  const name = prompt("新しい品番を入力してください（例: ポリ/ピュアコア/RK）\n※原価マスターに未登録の品番は単価がUI入力欄の値になります。");
+  if(name && name.trim()){
+    const val = name.trim();
+    document.querySelectorAll(".c-hinban").forEach(s=>{
+      if(![...s.options].some(o=>o.value===val)){
+        const newOpt=document.createElement("option");
+        newOpt.value=val; newOpt.textContent=val;
+        s.insertBefore(newOpt, s.lastElementChild); // 「＋ 新しい品番を追加...」の直前に挿入
+      }
+    });
+    sel.value = val;
+  } else {
+    sel.value = "";
+  }
+}
+/* カラー選択肢のHTML生成。既存データの値がCOLORSに無ければ先頭に追加して保持する。 */
+function colorOptionsHtml(sel){
+  const list = COLORS.slice();
+  if(sel && !list.includes(sel)) list.unshift(sel);
+  let html = `<option value="" ${!sel?"selected":""}>選択...</option>`;
+  html += list.map(c=>`<option value="${c}" ${c===sel?"selected":""}>${c}</option>`).join("");
+  html += `<option value="__custom__">＋ 新しい色を追加...</option>`;
+  return html;
+}
+/* 「＋ 新しい色を追加...」選択時：色名を入力してもらい、全行のプルダウンに反映する */
+function onColorSelect(sel){
+  if(sel.value!=="__custom__") return;
+  const name = prompt("新しいカラー名を入力してください（例: グレー（明）");
+  if(name && name.trim()){
+    const val = name.trim();
+    if(!COLORS.includes(val)) COLORS.push(val);
+    document.querySelectorAll(".c-color").forEach(s=>{
+      if(![...s.options].some(o=>o.value===val)){
+        const newOpt=document.createElement("option");
+        newOpt.value=val; newOpt.textContent=val;
+        s.insertBefore(newOpt, s.lastElementChild); // 「＋ 新しい色を追加...」の直前に挿入
+      }
+    });
+    sel.value = val;
+  } else {
+    sel.value = "";
+  }
+}
+function renumber(){
+  [...document.getElementById("inpBody").children].forEach((r,i)=>r.querySelector(".c-no").textContent=i+1);
+}
+function addRow(v){
+  const b=document.getElementById("inpBody");
+  b.insertAdjacentHTML("beforeend",rowHtml(b.children.length+1,v||{}));
+  renumber();
+}
+for(let i=0;i<10;i++) addRow();
+
+/* 仕上げ代：フラッシュパネルは接着後に外周を切り揃えるため、
+   入力した完成寸法に 上下・左右それぞれ片側分を加えた寸法で板取りする。
+   例）片側10mm → 縦+20mm・横+20mm */
+/* ===== 仕上げ代のロック（管理者のみ変更可） =====================
+   解除番号はハッシュ値で照合（画面のソースに番号そのものは書かない）。
+   ※ 単体HTML版の簡易ロック。サーバー版ではログイン権限で管理する。
+   ページを開き直すと再びロックされる。 */
+const ADMIN_CODE_HASH="b396734fa0bb5b12bf9399f93d17534f8325807e2d4b30d4bf462f4745a1b09b";
+async function sha256hex(t){
+  if(window.crypto&&crypto.subtle){
+    const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));
+    return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+  }
+  return null;
+}
+let marginUnlocked=false;
+function setMarginLock(locked){
+  marginUnlocked=!locked;
+  ["marginV","marginH"].forEach(id=>{const el=document.getElementById(id); if(el) el.disabled=locked;});
+  const st=document.getElementById("marginLockState"), btn=document.getElementById("adminBtn"), code=document.getElementById("adminCode");
+  if(st){ st.textContent=locked?"🔒 管理者のみ変更可":"🔓 変更できます"; st.style.color=locked?"#92400e":"#0f6e56"; }
+  if(btn) btn.textContent=locked?"解除":"ロックする";
+  if(code){ code.value=""; code.style.display=locked?"":"none"; }
+}
+async function toggleMarginLock(){
+  if(marginUnlocked){ setMarginLock(true); return; }
+  const code=(document.getElementById("adminCode").value||"").trim();
+  if(!code){ alert("解除番号を入力してください。"); return; }
+  const h=await sha256hex(code);
+  if(h===null){ alert("このブラウザでは解除機能を使えません。"); return; }
+  if(h===ADMIN_CODE_HASH){ setMarginLock(false); }
+  else { alert("解除番号が違います。"); document.getElementById("adminCode").value=""; }
+}
+document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target&&e.target.id==="adminCode") toggleMarginLock(); });
+function getMargins(){
+  const mv=Math.max(0,+(document.getElementById("marginV")||{}).value||0);
+  const mh=Math.max(0,+(document.getElementById("marginH")||{}).value||0);
+  return {mv,mh};
+}
+function updateMarginNote(){
+  const {mv,mh}=getMargins();
+  const el=document.getElementById("marginNote");
+  if(el) el.textContent=`→ 完成寸法に 縦+${mv*2}mm・横+${mh*2}mm して板取り`;
+}
+document.addEventListener("input",e=>{ if(e.target&&(e.target.id==="marginV"||e.target.id==="marginH")) updateMarginNote(); });
+document.addEventListener("DOMContentLoaded",updateMarginNote);
+function readInput(){
+  const rows=[...document.getElementById("inpBody").children];
+  const parts=[];
+  const {mv,mh}=getMargins();
+  rows.forEach((r,idx)=>{
+    const v0=+r.querySelector(".c-v").value;   // 完成寸法（入力値）
+    const h0=+r.querySelector(".c-h").value;
+    const v=v0>0?v0+mv*2:0;                     // 板取寸法（仕上げ代込み）
+    const h=h0>0?h0+mh*2:0;
+    const t=r.querySelector(".c-t").value;
+    const color=r.querySelector(".c-color").value.trim()||"―";
+    const g=r.querySelector(".c-g").value;
+    const q=Math.max(1,+r.querySelector(".c-q").value||1);
+    const hinban=r.querySelector(".c-hinban").value.trim();
+    if(v>0&&h>0){
+      const baseNo=idx+1;
+      for(let k=0;k<q;k++){
+        parts.push({no:baseNo, label:q>1?`${baseNo}-${k+1}`:`${baseNo}`, v,h,v0,h0,t,color,g,hinban});
+      }
+    }
+  });
+  return parts;
+}
+
+/* ギロチン板取: 全カットが板（または断片）の端から端まで貫通する配置のみ。
+   パネルソー（縦横一気切り）で必ず切り出せる。元データには触れない。 */
+function makeSheet(board,sz){
+  return {free:[{x:0,y:0,w:board.w,h:board.h}], items:[], board, sz};
+}
+// 空き矩形に best-fit で部材を置き、残りをギロチン分割（右帯＋下帯）
+// mode: "free"=回転自由(木目無し) / "fix"=回転なし / "rot"=強制90°回転
+function placeGuillotine(sheet, src, kerf, mode){
+  const pw0=src.h, ph0=src.v; // pw=横, ph=縦
+  let bestIdx=-1, bestWaste=Infinity, bestRot=false;
+  sheet.free.forEach((f,idx)=>{
+    if(mode!=="rot" && pw0<=f.w && ph0<=f.h){const w=f.w*f.h - pw0*ph0; if(w<bestWaste){bestWaste=w;bestIdx=idx;bestRot=false;}}
+    if((mode==="free"||mode==="rot") && ph0<=f.w && pw0<=f.h){const w=f.w*f.h - ph0*pw0; if(w<bestWaste){bestWaste=w;bestIdx=idx;bestRot=true;}}
+  });
+  if(bestIdx<0) return false;
+  const f=sheet.free[bestIdx];
+  const pw = bestRot? ph0 : pw0;
+  const ph = bestRot? pw0 : ph0;
+  sheet.items.push(mkItem(src,{x:f.x,y:f.y,dw:pw,dh:ph,rot:bestRot}));
+  sheet.free.splice(bestIdx,1);
+  // ギロチン分割（鋸刃厚を切り代として確保）
+  const rightW = f.w - pw - kerf;
+  const downH  = f.h - ph - kerf;
+  if(rightW>0) sheet.free.push({x:f.x+pw+kerf, y:f.y, w:rightW, h:f.h});
+  if(downH>0)  sheet.free.push({x:f.x, y:f.y+ph+kerf, w:pw, h:downH});
+  return true;
+}
+function mkItem(src,r){
+  return {no:src.no,label:src.label,v:src.v,h:src.h,v0:src.v0,h0:src.h0,g:src.g,
+    x:r.x,y:r.y,dw:r.dw,dh:r.dh,rot:r.rot};
+}
+
+function packSheetsMode(parts,board,sz,kerf,mode){
+  const items=parts.slice().sort((a,b)=>(b.h*b.v)-(a.h*a.v));
+  const sheets=[];const unplaced=[];
+  for(const src of items){
+    let done=false;
+    for(const s of sheets){ if(placeGuillotine(s,src,kerf,mode)){done=true;break;} }
+    if(!done){
+      const s=makeSheet(board,sz);
+      if(placeGuillotine(s,src,kerf,mode)){sheets.push(s);}
+      else unplaced.push(src);
+    }
+  }
+  return {sheets,unplaced};
+}
+// 配置案の優劣: 配置不能が少ない→枚数が少ない方が良い
+function betterResult(a,b){
+  if(!a) return b; if(!b) return a;
+  if(a.unplaced.length!==b.unplaced.length) return a.unplaced.length<b.unplaced.length?a:b;
+  return a.sheets.length<=b.sheets.length?a:b;
+}
+function packGroup(parts,board,kerf){
+  const sz = board===BOARDS["36"]?"36":"48";
+  const grain = parts[0].g;
+  let res;
+  if(grain==="無し"){
+    res=packSheetsMode(parts,board,sz,kerf,"free");
+  }else{
+    // 定尺板の木目は常に画面の縦方向（長手・1800mm/2400mm側）に固定（特注品除く）。
+    // 木目「縦」＝什器H方向に木目が欲しい → 什器Hを画面の縦のまま（fix）
+    // 木目「横」＝什器W方向に木目が欲しい → 什器Wを画面の縦に来るよう90°回転配置（rot）
+    // ※ここでの fix/rot は「定尺の木目方向に対する部材の向き」を固定する指定であり、
+    //   配置効率で選ぶものではない（物理的に決まっているため一切比較しない）。
+    const mode = (grain==="縦") ? "fix" : "rot";
+    res=packSheetsMode(parts,board,sz,kerf,mode);
+  }
+  const sheets=res.sheets, unplaced=res.unplaced;
+  const placedArea=sheets.reduce((s,sh)=>s+sh.items.reduce((a,i)=>a+i.v*i.h,0),0);
+  const boardArea=sheets.length*board.w*board.h;
+  const yld=boardArea?placedArea/boardArea*100:0;
+  return {sheets,unplaced,placedArea,boardArea,yld};
+}
+
+/* ハイブリッド: 3×6/4×8混在でコスト最小（ギロチン配置）。
+   新規板を起こすたび両サイズを試し（載った面積÷単価）が最大の板を採用。端材は既存板へ詰め直す。
+   定尺板の木目は画面の縦方向（長手）固定。木目「縦」＝什器Hを画面縦のまま(fix)、
+   木目「横」＝什器Wを画面縦に来るよう回転(rot)。木目「無し」のみ自由配置(free)。 */
+function packHybrid(parts,kerf,price){
+  const grain=parts[0].g;
+  const mode = (grain==="無し") ? "free" : (grain==="縦" ? "fix" : "rot");
+  let remain=parts.slice().sort((a,b)=>(b.h*b.v)-(a.h*a.v));
+  const sheets=[];let guard=0;
+  while(remain.length&&guard++<500){
+    const stuck=[];
+    for(const src of remain){let done=false;
+      for(const s of sheets){ if(placeGuillotine(s,src,kerf,mode)){done=true;break;} }
+      if(!done)stuck.push(src);}
+    if(!stuck.length){remain=[];break;}
+    let pick=null;
+    for(const sz of ["36","48"]){const b=BOARDS[sz];
+      const trial=makeSheet(b,sz);const rest=[];
+      for(const src of stuck){ if(!placeGuillotine(trial,src,kerf,mode)) rest.push(src); }
+      const area=trial.items.reduce((s,i)=>s+i.v*i.h,0);const eff=area/(price[sz]||1);
+      if(trial.items.length&&(!pick||eff>pick.eff))pick={sheet:trial,rest,eff};}
+    if(!pick)return {sheets,unplaced:stuck};
+    sheets.push(pick.sheet);
+    remain=pick.rest;
+  }
+  return {sheets,unplaced:remain};
+}
+function sheetsCost(sheets,price){return sheets.reduce((s,sh)=>s+(price[sh.sz]||0),0);}
+function sheetsCount(sheets){const c={"36":0,"48":0};sheets.forEach(s=>c[s.sz]++);return c;}
+
+function run(){
+  window.__lastTotals=null;
+  window.__lastCandMap=null;
+  const err=document.getElementById("err"); err.textContent="";
+  const parts=readInput();
+  if(!parts.length){err.textContent="有効な部材がありません（縦・横を入力してください）";return;}
+  const kerf=+document.getElementById("kerf").value||0;
+  const sel=document.getElementById("boardSel").value;
+  const uiPrice36 = +document.getElementById("price36").value||0;
+  const uiPrice48 = +document.getElementById("price48").value||0;
+
+  const groups={};
+  const groupMode=(document.getElementById("groupMode")||{}).value||"color";
+  // キーは「カラー|板厚|木目」(+品番)。先頭3項目は従来どおりなのでCSV出力側はそのまま使える
+  parts.forEach(p=>{const key=`${p.color}|${p.t}|${p.g}`+(groupMode==="hinban"?`|${p.hinban||"品番未選択"}`:"");(groups[key]=groups[key]||[]).push(p);});
+
+  // 表示する案
+  const showHybrid = (sel==="auto"||sel==="hybrid");
+  let html="";
+  const allUnplaced=[];
+  let adopted={cost:0,c36:0,c48:0}; // 材料（グループ）ごとに最安案を採用したときの合計
+  // 案ごとの全体集計
+  const totals={}; // optKey -> {sheets,cost,placed,board,unplaced}
+  const OPTS = sel==="36"?["36"] : sel==="48"?["48"] : ["36","48","hybrid"];
+  OPTS.forEach(o=>totals[o]={sheets:0,cost:0,placed:0,board:0,unplaced:0,cnt:{"36":0,"48":0},breakdown:{}});
+
+  Object.entries(groups).forEach(([key,gp])=>{
+    const [color,t,g]=key.split("|");
+    // hinbanから定尺別単価を取得（原価マスター参照）
+    const hinban = gp.length ? (gp[0].hinban||'') : '';
+    // 「色で分ける」で品番が混在する場合は、先頭の品番の単価で概算する
+    const mixedHinban = [...new Set(gp.map(p=>p.hinban||''))].length>1;
+    const tNum = parseFloat(t);
+    const mp36 = hinban ? getMasterPrice(hinban,'3x6',tNum) : 0;
+    const mp48 = hinban ? getMasterPrice(hinban,'4x8',tNum) : 0;
+    // 原価マスターに登録がある定尺のみ使用、なければUI入力値を使用
+    const price={
+      "36": mp36 > 0 ? mp36 : (mp48 === 0 ? uiPrice36 : 0),
+      "48": mp48 > 0 ? mp48 : (mp36 === 0 ? uiPrice48 : 0)
+    };
+    // 各案を計算（price=0の定尺はpackで使わない）
+    const cand={};
+    OPTS.forEach(o=>{
+      if(o!=='hybrid' && price[o]===0) return; // 単価0の定尺はスキップ
+      if(o==='hybrid' && (price['36']===0 || price['48']===0)) return; // 両定尺とも単価あるときのみhybrid
+      let res;
+      if(o==="hybrid"){res=packHybrid(gp,kerf,price);}
+      else{res=packGroup(gp,BOARDS[o],kerf);}
+      const cost=sheetsCost(res.sheets,price);
+      const cnt=sheetsCount(res.sheets);
+      const placed=res.sheets.reduce((s,sh)=>s+sh.items.reduce((a,i)=>a+i.v*i.h,0),0);
+      const board=res.sheets.reduce((s,sh)=>s+sh.board.w*sh.board.h,0);
+      const yld=board?placed/board*100:0;
+      cand[o]={opt:o,sheets:res.sheets,unplaced:res.unplaced,cost,cnt,placed,board,yld};
+    });
+    // 配置可能(配置不能0)のうちコスト最小を採用。全案不能ありなら最小不能→最小コスト
+    let best=null;
+    OPTS.forEach(o=>{const c=cand[o];
+      if(!c) return; // スキップされた定尺
+      if(!best){best=c;return;}
+      const a=[c.unplaced.length,c.cost], b=[best.unplaced.length,best.cost];
+      if(a[0]<b[0]||(a[0]===b[0]&&a[1]<b[1])) best=c;
+    });
+    if(!best){ console.warn('skip group:',key,'price=',price); return; }
+    best.unplaced.forEach(u=>allUnplaced.push(u));
+    adopted.cost+=best.cost; adopted.c36+=best.cnt["36"]; adopted.c48+=best.cnt["48"];
+    OPTS.forEach(o=>{const c=cand[o]; if(!c){totals[o].missing=(totals[o].missing||0)+1; return;} // スキップされた定尺（単価未登録）
+      const T=totals[o];
+      T.sheets+=c.sheets.length;T.cost+=c.cost;T.placed+=c.placed;T.board+=c.board;
+      T.unplaced+=c.unplaced.length;T.cnt["36"]+=c.cnt["36"];T.cnt["48"]+=c.cnt["48"];
+      const bk=key;
+      const e=T.breakdown[bk]||(T.breakdown[bk]={col:groupMode==="hinban"?`${color}（${hinban||"品番未選択"}）`:color,sw:color,t,g,c36:0,c48:0,cost:0});
+      e.c36+=c.cnt["36"];e.c48+=c.cnt["48"];e.cost+=c.cost;
+    });
+
+    gp.__cand=cand;
+    window.__lastCandMap=window.__lastCandMap||{};
+    window.__lastCandMap[key]=cand;
+    html+=`<div class="groupTitle">カラー ${color} ／ 板厚 ${t}mm ／ 木目 ${g}${groupMode==="hinban"?` ／ 品番 ${hinban||"未選択"}`:""}</div>`;
+    if(mixedHinban){
+      html+=`<div class="altHint">ℹ このグループには品番が${[...new Set(gp.map(p=>p.hinban||'未選択'))].length}種類混ざっています（${[...new Set(gp.map(p=>p.hinban||'未選択'))].join('、')}）。単価は「${hinban||'未選択'}」で概算しています。品番ごとに分けるには「グループ分け：品番まで分ける」を選んでください。</div>`;
+    }
+
+    // ── 逆定尺ヒント: 同一品番に別の板厚バリエーションがあれば参考表示 ──
+    if(hinban){
+      const variants = getHinbanVariants(hinban).filter(v=>v.t!==tNum);
+      if(variants.length){
+        const totalArea = gp.reduce((s,p)=>s+p.v*p.h,0); // mm2
+        const SZ_KEY = {"3x6":"36","4x8":"48"};
+        variants.forEach(v=>{
+          const boardKey = SZ_KEY[v.sz];
+          const altBoard = BOARDS[boardKey];
+          if(!altBoard) return;
+          const altBoardArea = altBoard.w*altBoard.h;
+          const estSheets = Math.ceil(totalArea/altBoardArea*1.15); // 余白考慮で1.15倍
+          const estCost = estSheets*v.price;
+          const diff = best.cost - estCost;
+          if(diff > 0){
+            html+=`<div class="altHint">💡 参考: 同品番の板厚${v.t}mm（${v.sz}）に変更すると、`+
+                  `概算 <b>¥${estCost.toLocaleString()}</b>（約${estSheets}枚）`+
+                  `→ 現行比 <b>¥${diff.toLocaleString()}削減の可能性</b>（構成変更が必要・概算値）</div>`;
+          }
+        });
+      }
+    }
+
+    // 比較表
+    // 実際に計算された案のみ表示
+    const validOpts = OPTS.filter(o=>cand[o]);
+    if(validOpts.length>1){
+      html+=`<table class="cmp"><thead><tr><th>案</th><th>内訳</th><th>歩留まり率</th><th>コスト</th><th>配置不能</th><th>採用</th></tr></thead><tbody>`;
+      validOpts.forEach(o=>{const c=cand[o];const adopted=(o===best.opt);
+        const label=o==="hybrid"?"ハイブリッド":BOARDS[o].label;
+        const naiyaku=o==="hybrid"?`3×6×${c.cnt["36"]} ＋ 4×8×${c.cnt["48"]}`:`${c.sheets.length}枚`;
+        html+=`<tr class="${adopted?"adopt":""}">
+          <td>${label}</td><td>${naiyaku}</td><td>${c.yld.toFixed(1)}%</td>
+          <td>¥${c.cost.toLocaleString()}</td><td>${c.unplaced.length} 件</td>
+          <td>${adopted?"★ 採用":"―"}</td></tr>`;
+      });
+      html+=`</tbody></table>`;
+      const bl=best.opt==="hybrid"?`ハイブリッド（3×6×${best.cnt["36"]} ＋ 4×8×${best.cnt["48"]}）`:BOARDS[best.opt].label;
+      html+=`<div class="adoptNote">→ コスト最小の <b>${bl}</b> を採用（¥${best.cost.toLocaleString()}・歩留まり ${best.yld.toFixed(1)}%）</div>`;
+    }else{
+      const c=cand[validOpts[0]];
+      html+=`<div class="adoptNote">${BOARDS[OPTS[0]].label}　×${c.sheets.length}枚　歩留まり ${c.yld.toFixed(1)}%　¥${c.cost.toLocaleString()}</div>`;
+    }
+
+    // 板取図: 各案を並べて表示
+    validOpts.forEach(o=>{const c=cand[o];const adopted=(o===best.opt);
+      const label=o==="hybrid"?`ハイブリッド（3×6×${c.cnt["36"]} ＋ 4×8×${c.cnt["48"]}）`:BOARDS[o].label;
+      html+=`<div class="sizeBlock ${adopted?"adoptBlock":""}">
+        <div class="sizeHead">${label}　歩留まり${c.yld.toFixed(1)}%　¥${c.cost.toLocaleString()}${adopted?'　<span class="badge">★採用</span>':''}</div>
+        <div class="boards">`;
+      c.sheets.forEach((s,i)=>{ html+=drawBoard(s,s.board,i+1); });
+      html+=`</div></div>`;
+    });
+  });
+
+  if(allUnplaced.length){
+    const uniq=[...new Map(allUnplaced.map(u=>[u.label,u])).values()];
+    html=`<div class="warnbox">⚠ 採用案で配置できない部材が ${uniq.length} 件あります：`
+      +uniq.map(u=>`No.${u.label}(板取寸法 縦${u.v}×横${u.h})`).join("、")
+      +`　→ 歩留まり計算からは除外しています。</div>`+html;
+  }
+
+  // サマリー: 案別トータルコスト比較
+  let summaryHtml="";
+  if(OPTS.length>1){
+    let cheapest=null;
+    OPTS.forEach(o=>{const T=totals[o]; if(T.missing) return; // 単価がなく計算できない材料がある案は比べない
+      if(!cheapest||T.unplaced<totals[cheapest].unplaced||(T.unplaced===totals[cheapest].unplaced&&T.cost<totals[cheapest].cost))cheapest=o;});
+    OPTS.forEach(o=>{const T=totals[o];const yld=T.board?T.placed/T.board*100:0;const win=(o===cheapest);
+      const label=o==="hybrid"?"ハイブリッド":BOARDS[o].label;
+      const detail=o==="hybrid"?`3×6×${T.cnt["36"]}＋4×8×${T.cnt["48"]}`:`${T.sheets}枚`;
+      summaryHtml+=`<div class="stat ${win?"winStat":""}">
+        <div class="lab">${label}${win?" ◎最安":""}</div>
+        <div class="val">${T.missing?"比較不可":"¥"+T.cost.toLocaleString()}</div>${T.missing?`<div class="lab">単価のない材料が${T.missing}件</div>`:""}
+        <div class="lab">${detail} ／ 歩留${yld.toFixed(1)}%</div></div>`;
+    });
+    summaryHtml=`<div class="costnote"><b>採用：材料ごとに最安の案</b>　合計 ¥${adopted.cost.toLocaleString()}（3×6×${adopted.c36}＋4×8×${adopted.c48}）</div>`
+      +(cheapest?`<div class="costnote" style="font-weight:400">参考・全体を1つの案にそろえた場合：<b>${cheapest==="hybrid"?"ハイブリッド":BOARDS[cheapest].label}</b> が最安 ¥${totals[cheapest].cost.toLocaleString()}</div>`:"")+summaryHtml;
+    if(cheapest) summaryHtml+=breakdownTable(totals[cheapest], cheapest);
+  }else{
+    const o=OPTS[0];const T=totals[o];const yld=T.board?T.placed/T.board*100:0;
+    summaryHtml=`<div class="stat"><div class="lab">総枚数</div><div class="val">${T.sheets}枚</div></div>
+      <div class="stat"><div class="lab">歩留まり率</div><div class="val">${yld.toFixed(1)}%</div></div>
+      <div class="stat winStat"><div class="lab">トータルコスト</div><div class="val">¥${T.cost.toLocaleString()}</div></div>`;
+    summaryHtml+=breakdownTable(T, o);
+  }
+  document.getElementById("summary").innerHTML=summaryHtml;
+  document.getElementById("result").innerHTML=html;
+  // グローバル保存（CSV出力用）
+  window.__lastTotals=totals;
+  window.__lastGroups=groups;
+  // タブ別に結果を保存（両タブまとめてCSV出力用）
+  if(!window.__tabResults) window.__tabResults={};
+  window.__tabResults[currentLayer]={totals:totals, candMap:window.__lastCandMap, groups:JSON.parse(JSON.stringify(window.__lastGroups||{}))};
+  bindHover();
+}
+
+/* 色×木目ごとの内訳表（採用案ベース） */
+function breakdownTable(T, optKey){
+  const rows=Object.values(T.breakdown).sort((a,b)=>
+    a.col.localeCompare(b.col,'ja')||Number(a.t)-Number(b.t)||a.g.localeCompare(b.g,'ja'));
+  if(!rows.length) return "";
+  const showHybrid=(optKey==="hybrid");
+  let h=`<table class="bdtbl"><thead><tr><th>カラー</th><th>板厚</th><th>木目</th>`;
+  h+= showHybrid ? `<th>3×6</th><th>4×8</th>` : `<th>枚数</th>`;
+  h+=`<th>コスト</th></tr></thead><tbody>`;
+  rows.forEach(r=>{
+    h+=`<tr><td><span class="swatch" style="background:${colorHex(r.sw||r.col)}"></span>${r.col}</td><td>${r.t}mm</td><td>${r.g}</td>`;
+    h+= showHybrid ? `<td>${r.c36}枚</td><td>${r.c48}枚</td>` : `<td>${r.c36+r.c48}枚</td>`;
+    h+=`<td>¥${r.cost.toLocaleString()}</td></tr>`;
+  });
+  h+=`<tr class="bdtotal"><td colspan="3">合計</td>`;
+  h+= showHybrid ? `<td>${T.cnt["36"]}枚</td><td>${T.cnt["48"]}枚</td>` : `<td>${T.sheets}枚</td>`;
+  h+=`<td>¥${T.cost.toLocaleString()}</td></tr>`;
+  h+=`</tbody></table>`;
+  return `<div class="bdwrap"><div class="bdhead">カラー・板厚・木目別 内訳</div>${h}</div>`;
+}
+/* 色名→近似色（スウォッチ用） */
+function colorHex(name){
+  const m={"白":"#ffffff","黒":"#222222","グレー（明）":"#cccccc","グレー（暗）":"#888888",
+    "ベージュ":"#e3d3b0","ブラウン":"#7a5230","オフホワイト":"#f3efe6",
+    "木目ナチュラル":"#d6b487","木目ダーク":"#6b4a2b","赤":"#d64545","青":"#3a6fd6"};
+  return m[name]||"#bbbbbb";
+}
+
+const PALETTE=["#9ec5fe","#a3e4d7","#f9e79f","#f5b7b1","#d7bde2","#a9dfbf","#f8c471","#aed6f1","#f1948a","#c39bd3"];
+const VIEW_SCALE=180/1200; // 全板共通スケール（4×8幅を基準）
+function drawBoard(sheet,board,idx){
+  const scale=VIEW_SCALE;
+  const W=board.w*scale, H=board.h*scale;
+  let inner="";
+  sheet.items.forEach(it=>{
+    const x=it.x*scale, y=it.y*scale, w=it.dw*scale, h=it.dh*scale;
+    const fill=PALETTE[(it.no-1)%PALETTE.length];
+    inner+=`<g class="part" data-label="${it.label}" data-v="${it.v}" data-hh="${it.h}" data-v0="${it.v0??it.v}" data-h0="${it.h0??it.h}" data-wdt="${it.g}" data-rot="${it.rot?"回転":"通常"}">
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="#6b7280" stroke-width="0.7"></rect>
+      ${grainLines(it,x,y,w,h)}
+      ${(w>26&&h>14)?`<text x="${x+w/2}" y="${y+h/2+3}" font-size="9" text-anchor="middle" fill="#1f2933">${it.label}</text>`:""}
+    </g>`;
+  });
+  return `<div class="boardBox">
+    <div class="cap">${board.label} ｜ ${idx}枚目</div>
+    <svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="background:var(--board);border:1.5px solid var(--boardline);border-radius:3px">
+      ${inner}
+    </svg></div>`;
+}
+/* 木目線を部材内に描画。
+   定尺板の木目は常に画面の縦方向（長手・1800/2400mm側）に固定（特注品除く）。
+   切り出された部材の木目線は、必ず定尺の木目方向と平行＝常に「縦線」になる
+   （木目は途中で90°折れ曲がらないため、横線という描画は物理的に存在しない）。
+   木目「縦」（什器H方向）・「横」（什器W方向）の違いは、
+   配置時にどちらの寸法を画面の縦に向けるか（packGroup/packHybridのmode）で
+   既に表現されているため、grainLinesでは常に縦線のみを描く。 */
+function grainLines(it,x,y,w,h){
+  if(it.g!=="縦"&&it.g!=="横") return ""; // 無しは描かない
+  const col="rgba(90,60,30,0.35)";
+  const gap=5; let lines="";
+  for(let gx=x+gap; gx<x+w-1; gx+=gap)
+    lines+=`<line x1="${gx.toFixed(1)}" y1="${(y+2).toFixed(1)}" x2="${gx.toFixed(1)}" y2="${(y+h-2).toFixed(1)}" stroke="${col}" stroke-width="0.5"/>`;
+  return lines;
+}
+
+function bindHover(){
+  const tip=document.getElementById("tip");
+  const showTip=(g,x,y)=>{
+    const d=g.dataset;
+    tip.innerHTML=`<b>No.${d.label}</b><br>完成寸法: 縦${d.v0} × 横${d.h0} mm<br>板取寸法: 縦${d.v} × 横${d.hh} mm（仕上げ代込み）<br>WDT(木目): ${d.wdt}<br>配置: ${d.rot}`;
+    tip.style.display="block";
+    // 画面端でツールチップがはみ出さないよう位置を調整
+    const tw=260, th=110;
+    let left=x+14, top=y+14;
+    if(left+tw>window.innerWidth) left=x-tw-6;
+    if(top+th>window.innerHeight) top=y-th-6;
+    tip.style.left=left+"px"; tip.style.top=top+"px";
+    const rc=g.querySelector("rect");rc.setAttribute("stroke-width","2");rc.setAttribute("stroke","#2563eb");
+  };
+  const hideTip=(g)=>{
+    tip.style.display="none";
+    const rc=g.querySelector("rect");rc.setAttribute("stroke-width","0.7");rc.setAttribute("stroke","#6b7280");
+  };
+  document.querySelectorAll(".part").forEach(g=>{
+    g.style.cursor="pointer";
+    // マウス操作（Win11など）
+    g.addEventListener("mouseenter",()=>showTip(g,0,0));
+    g.addEventListener("mousemove",e=>{tip.style.left=(e.clientX+14)+"px";tip.style.top=(e.clientY+14)+"px";});
+    g.addEventListener("mouseleave",()=>hideTip(g));
+    // タッチ操作（iPadなど）：タップで表示、他の場所タップで非表示
+    g.addEventListener("touchstart",e=>{
+      e.preventDefault();
+      document.querySelectorAll(".part").forEach(o=>{if(o!==g) hideTip(o);});
+      const t=e.touches[0];
+      showTip(g,t.clientX,t.clientY);
+      g._tipOpen=true;
+    },{passive:false});
+  });
+  document.addEventListener("touchstart",e=>{
+    if(!e.target.closest(".part")){
+      document.querySelectorAll(".part").forEach(g=>{ if(g._tipOpen){hideTip(g);g._tipOpen=false;} });
+    }
+  },{passive:true});
+}
+
+/* ===== 種類タブ切替 ===================================== */
+const LAYER_LABELS = {
+  panel: 'パネル材（表面材＋裏面材）',
+  shita: '下地ベニヤ（表裏統合）'
+};
+let currentLayer = 'panel';
+
+function switchLayer(layer){
+  currentLayer = layer;
+  document.querySelectorAll('.ltab').forEach(b=>{
+    b.classList.toggle('active', b.dataset.layer===layer);
+  });
+  const h2 = document.querySelector('.card h2');
+  if(h2) h2.textContent = '① 部材入力 ― ' + LAYER_LABELS[layer];
+  document.getElementById('result').innerHTML='';
+  document.getElementById('summary').innerHTML='';
+  document.getElementById('err').textContent='';
+  window.__lastTotals=null;
+  window.__lastCandMap=null;
+}
+
+
+/* ===== 両タブまとめてCSV出力 ===================================== */
+function exportBothCSV(){
+  const results = window.__tabResults || {};
+  const panelRes = results['panel'];
+  const shitaRes = results['shita'];
+
+  if(!panelRes && !shitaRes){
+    alert('パネル材・下地ベニヤの両タブで\n「板取計算 実行」を押してからご利用ください。');
+    return;
+  }
+
+  const missing = [];
+  if(!panelRes) missing.push('パネル材');
+  if(!shitaRes) missing.push('下地ベニヤ');
+  if(missing.length > 0){
+    const ok = confirm(missing.join('・') + 'タブの計算結果がありません。\n計算済みのタブのみ出力しますか？');
+    if(!ok) return;
+  }
+
+  const OPTS = ['36','48','hybrid'];
+
+  function getCheapest(totals){
+    let cheapest = null;
+    OPTS.forEach(o=>{
+      const T=totals[o];
+      if(!cheapest||T.unplaced<totals[cheapest].unplaced||(T.unplaced===totals[cheapest].unplaced&&T.cost<totals[cheapest].cost))cheapest=o;
+    });
+    return cheapest;
+  }
+
+  function buildRows(layerLabel, tabResult){
+    const rows = [];
+    const candMap = tabResult.candMap;
+    const tabGroups = tabResult.groups || {};
+    Object.entries(candMap).forEach(([key, cand])=>{
+      // グループごとに最安案を個別判定
+      let best_key = null;
+      ['36','48','hybrid'].forEach(o=>{
+        const T = cand[o];
+        if(!T) return;
+        const cur = best_key ? cand[best_key] : null;
+        if(!cur || T.unplaced < cur.unplaced ||
+          (T.unplaced === cur.unplaced && T.cost < cur.cost)) best_key = o;
+      });
+      const best = best_key ? cand[best_key] : null;
+      if(!best) return;
+      const cnt = best.cnt;
+      const total = (cnt['36']||0)+(cnt['48']||0);
+      if(total>0){
+        const [bk_color,bk_t,bk_g] = key.split('|');
+        const bk_gparts = tabGroups[key] || [];
+        const bk_hinban = bk_gparts.length ? (bk_gparts[0].hinban||'') : '';
+        const sz_label = best_key==='hybrid'
+          ? ((cnt['36']||0)>0&&(cnt['48']||0)>0 ? '混在' : ((cnt['36']||0)>0?'3x6':'4x8'))
+          : (best_key==='36'?'3x6':'4x8');
+        rows.push([
+          layerLabel, bk_color, bk_t, bk_g,
+          sz_label,
+          cnt['36']||0, cnt['48']||0, total, bk_hinban
+        ]);
+      }
+    });
+    return rows;
+  }
+
+  const allRows = [['層種別','カラー','板厚','木目','採用定尺','3x6枚数','4x8枚数','合計枚数','品番']];
+
+  if(panelRes){
+    const rows = buildRows('パネル材', panelRes);
+    rows.forEach(r => allRows.push(r));
+  }
+  if(shitaRes){
+    const rows = buildRows('下地ベニヤ', shitaRes);
+    rows.forEach(r => allRows.push(r));
+  }
+
+  const bom = '\uFEFF';
+  const csv = bom + allRows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  const blob = new Blob([csv],{type:'text/csv;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href=url;
+  const now=new Date();
+  const ts=now.getFullYear()+''+String(now.getMonth()+1).padStart(2,'0')+String(now.getDate()).padStart(2,'0')+'_'+String(now.getHours()).padStart(2,'0')+String(now.getMinutes()).padStart(2,'0');
+  a.download='板取結果_全材料_'+ts+'.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* ===== sheet10形式でCSV出力（材料費集計シートへA列から貼付用） =====
+   表面材＋裏面材: 品番,カラー,木目,板厚,サイズ,数量
+   下地ベニヤ    : 品番,板厚,サイズ,数量
+   ※集約しない：カラー×板厚×木目のグループごとに行を出す（採用定尺が
+     「混在」の場合は3x6行・4x8行に分けて出力＝sheet10は1行1サイズのため） */
+function exportSheet10CSV(){
+  const results = window.__tabResults || {};
+  const panelRes = results['panel'];
+  const shitaRes = results['shita'];
+
+  if(!panelRes && !shitaRes){
+    alert('パネル材・下地ベニヤの両タブで\n「板取計算 実行」を押してからご利用ください。');
+    return;
+  }
+
+  function buildSheet10Rows(tabResult, withColorGrain){
+    const rows = [];
+    const candMap = tabResult.candMap;
+    const tabGroups = tabResult.groups || {};
+    Object.entries(candMap).forEach(([key, cand])=>{
+      let best_key = null;
+      ['36','48','hybrid'].forEach(o=>{
+        const T = cand[o];
+        if(!T) return;
+        const cur = best_key ? cand[best_key] : null;
+        if(!cur || T.unplaced < cur.unplaced ||
+          (T.unplaced === cur.unplaced && T.cost < cur.cost)) best_key = o;
+      });
+      const best = best_key ? cand[best_key] : null;
+      if(!best) return;
+      const cnt = best.cnt;
+      const c36 = cnt['36']||0, c48 = cnt['48']||0;
+      if(c36+c48<=0) return;
+
+      // グループキーは両タブ共通で「カラー|板厚|木目」
+      const [color, t, g] = key.split('|');
+      const gparts = tabGroups[key] || [];
+      const hinban = gparts.length ? (gparts[0].hinban||'') : '';
+
+      if(withColorGrain){
+        // パネル材タブ: 品番,カラー,木目,板厚,サイズ,数量
+        if(c36>0) rows.push([hinban, color, g, t, '3x6', c36]);
+        if(c48>0) rows.push([hinban, color, g, t, '4x8', c48]);
+      }else{
+        // 下地ベニヤタブ: 品番,板厚,サイズ,数量（カラー・木目は出力しない）
+        if(c36>0) rows.push([hinban, t, '3x6', c36]);
+        if(c48>0) rows.push([hinban, t, '4x8', c48]);
+      }
+    });
+    return rows;
+  }
+
+  function toCSV(headerRow, dataRows, filename){
+    const bom = '\uFEFF';
+    const all = [headerRow, ...dataRows];
+    const csv = bom + all.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+    const blob = new Blob([csv],{type:'text/csv;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  const now = new Date();
+  const ts = now.getFullYear()+''+String(now.getMonth()+1).padStart(2,'0')+String(now.getDate()).padStart(2,'0')+'_'+String(now.getHours()).padStart(2,'0')+String(now.getMinutes()).padStart(2,'0');
+
+  if(panelRes){
+    const rows = buildSheet10Rows(panelRes, true);
+    toCSV(['品番','カラー','木目','板厚','サイズ','数量'], rows, 'sheet10_表面材+裏面材_'+ts+'.csv');
+  }
+  if(shitaRes){
+    const rows = buildSheet10Rows(shitaRes, false);
+    toCSV(['品番','板厚','サイズ','数量'], rows, 'sheet10_下地ベニヤ_'+ts+'.csv');
+  }
+  if(!panelRes || !shitaRes){
+    const missing = [];
+    if(!panelRes) missing.push('パネル材');
+    if(!shitaRes) missing.push('下地ベニヤ');
+    alert(missing.join('・')+'タブは計算結果がないため出力していません。');
+  }
+}
+
+/* ===== 枚数CSV出力 ===================================== */
+function exportResultCSV(){
+  const layer = currentLayer;
+  const layerLabel = LAYER_LABELS[layer] || layer;
+
+  if(!window.__lastTotals || !window.__lastCandMap){
+    alert('先に「板取計算 実行」を押してください。');
+    return;
+  }
+  const totals   = window.__lastTotals;
+  const candMap  = window.__lastCandMap;
+
+  // 行生成（グループごとに最安案を個別判定）
+  const rows = [];
+  rows.push(['層種別','カラー','板厚','木目','採用定尺','3x6枚数','4x8枚数','合計枚数','品番']);
+
+  Object.entries(candMap).forEach(([key, cand])=>{
+    // グループごとに最安案を決定
+    let best_key = null;
+    ['36','48','hybrid'].forEach(o=>{
+      const T = cand[o];
+      if(!T) return;
+      const cur = best_key ? cand[best_key] : null;
+      if(!cur || T.unplaced < cur.unplaced ||
+        (T.unplaced === cur.unplaced && T.cost < cur.cost)) best_key = o;
+    });
+    const best = best_key ? cand[best_key] : null;
+    if(!best) return;
+    const cnt = best.cnt;
+    const total = (cnt['36']||0)+(cnt['48']||0);
+    if(total>0){
+      const [ck_color,ck_t,ck_g] = key.split('|');
+      // 品番: タブ別保存グループから取得
+      const tabGroups = (window.__tabResults[currentLayer]&&window.__tabResults[currentLayer].groups)||window.__lastGroups||{};
+      const gparts = tabGroups[key] || [];
+      const hinban = gparts.length ? (gparts[0].hinban||'') : '';
+      const sz_label = best_key==='hybrid'
+        ? ((cnt['36']||0)>0&&(cnt['48']||0)>0 ? '混在' : ((cnt['36']||0)>0?'3x6':'4x8'))
+        : (best_key==='36'?'3x6':'4x8');
+      rows.push([
+        layerLabel, ck_color, ck_t, ck_g,
+        sz_label,
+        cnt['36']||0, cnt['48']||0, total, hinban
+      ]);
+    }
+  });
+
+  // UTF-8 BOM付きCSV
+  const bom = '﻿';
+  const csv = bom + rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  const blob = new Blob([csv],{type:'text/csv;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href=url;
+  const now=new Date();
+  const ts=now.getFullYear()+''+String(now.getMonth()+1).padStart(2,'0')+String(now.getDate()).padStart(2,'0')+'_'+String(now.getHours()).padStart(2,'0')+String(now.getMinutes()).padStart(2,'0');
+  a.download='板取結果_'+LAYER_LABELS[layer]+'_'+ts+'.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* ===== CSVファイル読込 ===================================== */
+function loadCSVFile(input){
+  const file = input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    let text = e.target.result;
+    // BOM除去
+    if(text.charCodeAt(0)===0xFEFF) text = text.slice(1);
+    const lines = text.split(/\r?\n/).filter(l=>l.trim());
+    if(!lines.length){ alert('CSVが空です'); return; }
+    // ヘッダー行を解析
+    const headers = lines[0].split(',').map(h=>h.replace(/^"|"$/g,'').trim());
+    const idxOf = (names)=>{
+      for(const n of names){ const i=headers.indexOf(n); if(i>=0) return i; }
+      return -1;
+    };
+    const iV      = idxOf(['縦','v','V']);
+    const iH      = idxOf(['横','h','H']);
+    const iT      = idxOf(['板厚','t','T','厚さ']);
+    const iColor  = idxOf(['カラー','color','Color','色']);
+    const iG      = idxOf(['木目','g','G']);
+    const iQ      = idxOf(['数量','q','Q']);
+    const iHinban = idxOf(['品番','hinban']);
+    if(iV<0||iH<0){ alert('CSVに縦・横の列が見つかりません。\nヘッダー: '+headers.join(', ')); return; }
+    document.getElementById("inpBody").innerHTML="";
+    let loaded=0;
+    const badT=[];
+    for(let li=1; li<lines.length; li++){
+      const cells = lines[li].split(',').map(c=>c.replace(/^"|"$/g,'').trim());
+      const v = parseFloat(cells[iV]);
+      const h = parseFloat(cells[iH]);
+      if(!v||!h) continue;
+      const row = {
+        v,h,
+        t:    iT>=0     ? parseFloat(cells[iT])||2.5 : 2.5,
+        color:iColor>=0 ? cells[iColor] : '',
+        g:    iG>=0     ? cells[iG] : '無し',
+        q:    iQ>=0     ? parseInt(cells[iQ])||1 : 1,
+        hinban:iHinban>=0 ? cells[iHinban] : ''
+      };
+      if(!THICKNESS_LIST.includes(row.t)) badT.push(`${li}行目：板厚 ${row.t}mm`);
+      addRow(row);
+      loaded++;
+    }
+    if(badT.length){
+      alert('⚠ 板厚の選択肢にない値があります（'+badT.length+'件）\n'
+        +badT.join('\n')
+        +'\n\n値はそのまま読み込み、プルダウンに「⚠」付きで表示しています。\n'
+        +'正しい板厚か確認してください。よく使う板厚なら THICKNESS_LIST に追加してください。');
+    }
+    alert(loaded+'行を読み込みました。');
+    // 同じファイルを再選択できるようリセット
+    input.value='';
+  };
+  reader.readAsText(file, 'UTF-8');
+}
+
+
+</script>
+<script>
+/* ===== アプリ版（v12.1）：入力の自動保存・ホーム画面アプリ化 =====
+   スマホでは別のアプリに切り替えると画面が読み込み直されることがあるため、
+   入力した行と条件をこの端末の中に自動で保存し、開き直したときに戻す。
+   （仕上げ代は管理者ロックのため保存しない） */
+(function(){
+  "use strict";
+  var KEY = "itadori-app.v1";
+  var SETTINGS = ["boardSel", "kerf", "groupMode", "price36", "price48"];
+  function rows(){
+    return Array.prototype.map.call(document.getElementById("inpBody").children, function(r){
+      return { v: r.querySelector(".c-v").value, h: r.querySelector(".c-h").value,
+               t: r.querySelector(".c-t").value, color: r.querySelector(".c-color").value,
+               g: r.querySelector(".c-g").value, q: r.querySelector(".c-q").value,
+               hinban: r.querySelector(".c-hinban").value };
+    });
+  }
+  var timer = null;
+  function save(){
+    clearTimeout(timer);
+    timer = setTimeout(function(){
+      try {
+        var st = {};
+        SETTINGS.forEach(function(id){ var el = document.getElementById(id); if (el) st[id] = el.value; });
+        localStorage.setItem(KEY, JSON.stringify({ rows: rows(), settings: st, layer: (typeof currentLayer !== "undefined" ? currentLayer : "panel"), saved: Date.now() }));
+      } catch (e) { /* 保存できない端末では何もしない */ }
+    }, 400);
+  }
+  function restore(){
+    var data = null;
+    try { data = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { data = null; }
+    if (!data || !data.rows) return;
+    var filled = data.rows.filter(function(r){ return (+r.v > 0) || (+r.h > 0); });
+    if (!filled.length) return;
+    if (data.layer && data.layer !== "panel" && typeof switchLayer === "function") switchLayer(data.layer);
+    var body = document.getElementById("inpBody");
+    body.innerHTML = "";
+    data.rows.forEach(function(r){ addRow(r); });
+    Object.keys(data.settings || {}).forEach(function(id){
+      var el = document.getElementById(id);
+      if (el && data.settings[id] !== undefined) el.value = data.settings[id];
+    });
+    var err = document.getElementById("err");
+    if (err) { err.style.color = "#0f6e56"; err.textContent = "前回の入力を戻しました（" + new Date(data.saved).toLocaleString("ja-JP") + " 保存）。「▶ 板取計算 実行」で計算し直してください。"; }
+  }
+  window.clearAllRows = function(){
+    if (!confirm("入力した行をすべて消します。よろしいですか？")) return;
+    document.getElementById("inpBody").innerHTML = "";
+    for (var i = 0; i < 10; i++) addRow();
+    document.getElementById("result").innerHTML = "";
+    document.getElementById("summary").innerHTML = "";
+    var err = document.getElementById("err"); if (err) err.textContent = "";
+    try { localStorage.removeItem(KEY); } catch (e) {}
+  };
+  document.addEventListener("input", save, true);
+  document.addEventListener("change", save, true);
+  document.addEventListener("click", function(e){ if (e.target.closest && e.target.closest("button")) save(); }, true);
+  restore();
+
+  // ホーム画面アプリ（オフラインで開ける）にする。https か localhost で開いたときだけ有効
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+    window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); });
+  }
+})();
+</script>
+</body>
+</html>
