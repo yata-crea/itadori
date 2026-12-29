@@ -1,6 +1,6 @@
 /* 板取くん アプリ版：オフラインでも開けるように、画面のファイルを端末に控えておく。
    ネットにつながるときは新しいファイルを取りに行き、つながらないときは控えを使う。 */
-const CACHE = "itadori-web-v12.3-demo";
+const CACHE = "itadori-web-v12.3b-demo";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)));
@@ -12,8 +12,11 @@ self.addEventListener("activate", (e) => {
 });
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
+  // 端末の控え（最大10分ほど残る）を使わず、毎回サーバーに新しい版があるか確かめる
+  const sameOrigin = new URL(e.request.url).origin === self.location.origin;
+  const req = sameOrigin ? fetch(e.request.url, { cache: "no-cache" }) : fetch(e.request);
   e.respondWith(
-    fetch(e.request)
+    req
       .then((res) => {
         const copy = res.clone();
         caches.open(CACHE).then((c) => c.put(e.request, copy));
