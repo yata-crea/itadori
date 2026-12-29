@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1e3a5f">
 <title>板取くん</title>
-<meta name="description" content="木工什器の板取最適化ツール（アプリ版 v12.3）">
+<meta name="description" content="木工什器の板取最適化ツール（アプリ版 v12.4）">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -36,9 +36,10 @@
   table.inp th,table.inp td{border:1px solid var(--line);padding:6px 4px;text-align:center;}
   table.inp th{background:#eef2f8;font-weight:600;}
   table.inp input,table.inp select{width:100%;min-width:0;box-sizing:border-box;border:none;background:transparent;font-size:15px;font-family:inherit;text-align:center;padding:7px 2px;min-height:38px;}
-  /* 数字の欄の上下ボタン（▲▼）は幅を取り、2桁目が隠れるため出さない */
-  table.inp input[type=number]{-moz-appearance:textfield;appearance:textfield;}
-  table.inp input[type=number]::-webkit-inner-spin-button,table.inp input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
+  /* 縦・横の上下ボタン（▲▼）は幅を取るので出さない。数量だけは上下ボタンで増減できるようにする */
+  table.inp input.c-q{padding:7px 0 7px 6px;}
+  table.inp input[type=number]:not(.c-q){-moz-appearance:textfield;appearance:textfield;}
+  table.inp input[type=number]:not(.c-q)::-webkit-inner-spin-button,table.inp input[type=number]:not(.c-q)::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
   table.inp select{text-align-last:center;}
   table.inp input:focus,table.inp select:focus{outline:1px solid var(--accent);background:#fff;}
   .controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center;}
@@ -113,7 +114,7 @@ button[style*="0f6e56"]:hover{filter:brightness(1.1);}
 <body>
 <header>
   <h1>板取くん</h1>
-  <p>木工什器 板取最適化ツール ｜ ギロチンカット（パネルソー対応）｜ 鋸刃厚考慮 ｜ 板厚・色・木目でグループ分け ｜ アプリ版 v12.3（公開用：単価は見本）</p>
+  <p>木工什器 板取最適化ツール ｜ ギロチンカット（パネルソー対応）｜ 鋸刃厚考慮 ｜ 板厚・色・木目でグループ分け ｜ アプリ版 v12.4（公開用：単価は見本）</p>
 </header>
 
 <div class="wrap">
@@ -132,7 +133,7 @@ button[style*="0f6e56"]:hover{filter:brightness(1.1);}
           <col style="width:62px">
           <col style="width:100px">
           <col style="width:64px">
-          <col style="width:54px">
+          <col style="width:64px">
           <col>
         </colgroup>
         <thead>
@@ -295,7 +296,7 @@ function rowHtml(n,v={}){
     <td><select class="c-t">${thicknessOptionsHtml(v.t)}</select></td>
     <td><select class="c-color" onchange="onColorSelect(this)">${colorOptionsHtml(v.color)}</select></td>
     <td><select class="c-g">${opt(GRAINS,v.g??"無し")}</select></td>
-    <td><input type="number" inputmode="numeric" class="c-q" value="${v.q??1}"></td>
+    <td><input type="number" inputmode="numeric" min="1" max="999" class="c-q" value="${v.q??1}"></td>
     <td><select class="c-hinban" style="text-align-last:left;" onchange="onHinbanSelect(this)">${hinbanOptionsHtml(v.hinban)}</select></td>
   </tr>`;
 }
